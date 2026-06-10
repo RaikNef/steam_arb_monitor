@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/styles.css?v=6" />
+    <link rel="icon" href="/static/favicon.ico" sizes="any" />
+
+  </head>
+  <body>
+    <main class="terminal-shell" id="appShell">
+      <header class="console-topbar">
+        <div class="brand-lockup">
+          <span class="eyebrow">Steam Arb Monitor</span>
+          <h1>Signal Console</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="status-pill" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="status">Готово.</span>
+          </div>
+          <button id="exportCsvButton" type="button" class="ghost-button" disabled>CSV</button>
+        </div>
+      </header>
+
+      <section class="surface scan-command" aria-labelledby="scanCommandTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Route Builder</span>
+            <h2 id="scanCommandTitle">Сканирование</h2>
+          </div>
+          <div class="preset-actions" aria-label="Быстрые маршруты">
+            <button id="presetBuyAllSellSteam" type="button" class="ghost-button">Markets → Steam</button>
+            <button id="presetBuySteamSellAll" type="button" class="ghost-button">Steam → Markets</button>
+          </div>
+        </div>
+
+        <div class="command-grid">
+          <label class="field query-field">
+            <span>Query</span>
+            <input id="query" type="text" value="AK-47" placeholder="AK-47, case, knife" />
+          </label>
+
+          <label class="field">
+            <span>Universe</span>
+            <select id="scanScope">
+              <option value="query">Query / watchlist</option>
+              <option value="all_seed">Full seed scan</option>
+            </select>
+          </label>
+
+          <label class="field compact-field">
+            <span>Qty</span>
+            <input id="targetQuantity" type="number" min="0.0001" step="0.01" value="1" />
+          </label>
+
+          <label class="field compact-field">
+            <span>Risk ≤</span>
+            <input id="maxRisk" type="number" min="0" max="100" step="1" value="100" />
+          </label>
+
+          <label class="field compact-field">
+            <span>Spread ≥</span>
+            <input id="minSpread" type="number" min="0" step="0.1" value="0" />
+          </label>
+
+          <button id="scanButton" type="button" class="primary-button">Scan</button>
+        </div>
+
+        <div class="route-grid">
+          <section class="route-panel" aria-labelledby="buyMarketsTitle">
+            <div class="selector-header">
+              <div>
+                <span class="eyebrow">Entry</span>
+                <h3 id="buyMarketsTitle">Buy markets</h3>
+              </div>
+              <div class="mini-actions">
+                <button type="button" class="chip" data-group="buy" data-action="enabled">enabled</button>
+                <button type="button" class="chip" data-group="buy" data-action="nonsteam">non-Steam</button>
+                <button type="button" class="chip" data-group="buy" data-action="clear">clear</button>
+              </div>
+            </div>
+            <div id="buyMarkets" class="market-checkboxes"></div>
+          </section>
+
+          <section class="route-panel" aria-labelledby="sellMarketsTitle">
+            <div class="selector-header">
+              <div>
+                <span class="eyebrow">Exit</span>
+                <h3 id="sellMarketsTitle">Sell markets</h3>
+              </div>
+              <div class="mini-actions">
+                <button type="button" class="chip" data-group="sell" data-action="enabled">enabled</button>
+                <button type="button" class="chip" data-group="sell" data-action="steam">Steam</button>
+                <button type="button" class="chip" data-group="sell" data-action="clear">clear</button>
+              </div>
+            </div>
+            <div id="sellMarkets" class="market-checkboxes"></div>
+          </section>
+        </div>
+
+        <div class="quick-switches" aria-label="Быстрые фильтры">
+          <label class="toggle-row">
+            <input id="bestPairOnly" type="checkbox" />
+            <span>Лучшая пара на предмет</span>
+          </label>
+          <label class="toggle-row">
+            <input id="profitableOnly" type="checkbox" />
+            <span>Только положительный hold profit</span>
+          </label>
+          <label class="toggle-row">
+            <input id="includeBuyFees" type="checkbox" checked />
+            <span>Buy fees</span>
+          </label>
+          <label class="toggle-row">
+            <input id="includeSellFees" type="checkbox" checked />
+            <span>Sell fees</span>
+          </label>
+          <label class="toggle-row">
+            <input id="finalRefresh" type="checkbox" checked />
+            <span>Final refresh</span>
+          </label>
+        </div>
+
+        <details class="advanced-panel">
+          <summary>
+            <span>Advanced scan controls</span>
+            <span class="summary-indicator" aria-hidden="true">+</span>
+          </summary>
+
+          <div class="advanced-grid">
+            <label class="field">
+              <span>Limit</span>
+              <input id="limit" type="number" min="0" max="20000" value="200" />
+            </label>
+
+            <label class="field">
+              <span>Max rows</span>
+              <input id="maxResults" type="number" min="0" max="5000" value="300" />
+            </label>
+
+            <label class="field">
+              <span>Refresh top N</span>
+              <input id="refreshTopN" type="number" min="0" max="100" value="5" />
+            </label>
+
+            <label class="field">
+              <span>Min entry</span>
+              <input id="minDealPrice" type="number" min="0" step="0.01" placeholder="500" />
+            </label>
+
+            <label class="field">
+              <span>Max entry</span>
+              <input id="maxDealPrice" type="number" min="0" step="0.01" placeholder="5000" />
+            </label>
+
+            <label class="field explicit-field">
+              <span>Watchlist</span>
+              <textarea
+                id="explicitItems"
+                rows="5"
+                placeholder="AK-47 | Redline (Field-Tested)&#10;AWP | Asiimov (Field-Tested)"
+              ></textarea>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="telemetry-layout">
+        <section class="surface market-telemetry" aria-labelledby="marketTelemetryTitle">
+          <div class="section-heading compact">
+            <div>
+              <span class="eyebrow">Adapters</span>
+              <h2 id="marketTelemetryTitle">Market telemetry</h2>
+            </div>
+          </div>
+          <div id="marketCards" class="market-cards"></div>
+        </section>
+
+        <section class="surface warnings-surface hidden" id="warningsCard" aria-labelledby="warningsTitle">
+          <div class="section-heading compact">
+            <div>
+              <span class="eyebrow">Runtime</span>
+              <h2 id="warningsTitle">Warnings</h2>
+            </div>
+          </div>
+          <ul id="warningsList" class="warnings-list"></ul>
+        </section>
+      </section>
+
+      <section class="intelligence-strip" id="stats" aria-label="Статистика скана"></section>
+
+      <section class="workbench">
+        <section class="surface results-surface" aria-labelledby="resultsTitle">
+          <div class="table-toolbar">
+            <div>
+              <span class="eyebrow">Opportunity Matrix</span>
+              <h2 id="resultsTitle">Сделки</h2>
+            </div>
+            <div class="toolbar-cluster">
+              <div class="segmented-control" aria-label="Плотность таблицы">
+                <button type="button" class="segment is-active" data-density="compact">Compact</button>
+                <button type="button" class="segment" data-density="readable">Readable</button>
+                <button type="button" class="segment" data-density="forensic">Forensic</button>
+              </div>
+              <div class="segmented-control" aria-label="Data lens">
+                <button type="button" class="segment is-active" data-lens="profit">Profit</button>
+                <button type="button" class="segment" data-lens="risk">Risk</button>
+                <button type="button" class="segment" data-lens="liquidity">Liquidity</button>
+                <button type="button" class="segment" data-lens="freshness">Freshness</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="resultTable">
+              <thead>
+                <tr>
+                  <th data-key="name">Предмет</th>
+                  <th data-key="buy_market_label">Маршрут</th>
+                  <th data-key="net_buy">Net buy</th>
+                  <th data-key="net_sell_now">Net sell</th>
+                  <th data-key="hold_adjusted_profit">Hold P/L</th>
+                  <th data-key="profit_pct">Profit %</th>
+                  <th data-key="diff_pct">Spread</th>
+                  <th data-key="executable_qty">Exec</th>
+                  <th data-key="liquidity_score">Liquidity</th>
+                  <th data-key="risk_score">Risk</th>
+                  <th data-key="data_age_seconds">Age</th>
+                  <th data-key="final_refresh_status">Refresh</th>
+                  <th data-key="buy_fee" data-column="forensic">Fees</th>
+                  <th data-key="flags" data-column="forensic">Flags</th>
+                </tr>
+              </thead>
+              <tbody id="resultBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="surface deal-inspector" aria-labelledby="inspectorTitle">
+          <div class="section-heading compact">
+            <div>
+              <span class="eyebrow">Selected Route</span>
+              <h2 id="inspectorTitle">Inspector</h2>
+            </div>
+          </div>
+          <div id="inspectorContent" class="inspector-content"></div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/static/app.js?v=6" defer></script>
+  </body>
+</html>
